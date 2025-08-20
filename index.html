@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enregistrement Vendeurs - Application de Vente</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="marche_connecte.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #4a6cf7;
+            --secondary-color: #6c757d;
+            --accent-color: #fd7e14;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-section, .stats-section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+        
+        .checkbox-group {
+            margin: 1rem 0;
+        }
+        
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        
+        .checkbox-group input {
+            width: auto;
+            margin-right: 10px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            background: #3a5be6;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn-download {
+            background: var(--success-color);
+            margin-top: 1rem;
+        }
+        
+        .btn-download:hover {
+            background: #218838;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        @media (max-width: 576px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .stat-card {
+            background: var(--light-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 2rem;
+        }
+        
+        .vendeurs-list {
+            margin-top: 2rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .vendeur-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .vendeur-info {
+            flex: 1;
+        }
+        
+        .vendeur-name {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .vendeur-date {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+        
+        .vendeur-status {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-new {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .modal-icon {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+        }
+        
+        .modal h2 {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        .modal p {
+            margin-bottom: 1.5rem;
+            color: var(--secondary-color);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Application de Vente en Ligne</h1>
+            <p>Enregistrez-vous en tant que vendeur et rejoignez notre plateforme</p>
+        </header>
+        
+        <div class="main-content">
+            <section class="form-section">
+                <h2 class="section-title">Formulaire d'Enregistrement</h2>
+                
+                <form id="vendeur-form">
+                    <div class="form-group">
+                        <label for="nom">Nom *</label>
+                        <input type="text" id="nom" name="nom" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prenom">Prénom *</label>
+                        <input type="text" id="prenom" name="prenom" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Téléphone *</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="experience">Expérience en vente en ligne</label>
+                        <select id="experience" name="experience">
+                            <option value="">Sélectionnez une option</option>
+                            <option value="debutant">Débutant</option>
+                            <option value="occasionnel">Vendeur occasionnel</option>
+                            <option value="professionnel">Vendeur professionnel</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Quelles fonctionnalités attendez-vous de notre application ?</label>
+                        
+                        <div class="checkbox-group">
+                            <label>
+                                <input type="checkbox" name="features" value="gestion_stock"> Gestion de stock avancée
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label>
+                                <input type="checkbox" name="features" value="analytics"> Analytics et statistiques de vente
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label>
+                                <input type="checkbox" name="features" value="multi_canal"> Vente multi-canal
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label>
+                                <input type="checkbox" name="features" value="mobile"> Application mobile
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="products">Types de produits que vous souhaitez vendre</label>
+                        <input type="text" id="products" name="products" placeholder="Ex: Vêtements, Électronique, Artisanat...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="comments">Commentaires ou questions</label>
+                        <textarea id="comments" name="comments" rows="4"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-check"></i> Valider l'enregistrement
+                    </button>
+                    
+                    <div class="success-message" id="success-message">
+                        Votre inscription a été enregistrée avec succès !
+                    </div>
+                </form>
+            </section>
+            
+            <section class="stats-section">
+                <h2 class="section-title">Statistiques des Vendeurs</h2>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-vendeurs">0</div>
+                        <div class="stat-label">Vendeurs inscrits</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-number" id="percentage">0%</div>
+                        <div class="stat-label">Souhaitent utiliser l'application</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="stats-chart"></canvas>
+                </div>
+                
+                <button class="btn btn-download" id="download-pdf">
+                    <i class="fas fa-download"></i> Télécharger en PDF
+                </button>
+                
+                <div class="vendeurs-list">
+                    <h3 style="margin-bottom: 1rem;">Derniers vendeurs inscrits</h3>
+                    <div id="vendeurs-container">
+                        <!-- Les vendeurs seront ajoutés ici dynamiquement -->
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>&copy; 2023 Application de Vente en Ligne. Tous droits réservés.</p>
+        </footer>
+    </div>
+    
+    <!-- Modal de succès -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <div class="modal-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Inscription réussie !</h2>
+            <p>Votre formulaire a été enregistré avec succès. Bienvenue sur notre plateforme.</p>
+            <button class="btn" id="modal-close">
+                <i class="fas fa-times"></i> Fermer
+            </button>
+        </div>
+    </div>
+    <button id="installBtn" style="display:none;">Installer l'application</button>
+    <script>
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+          // Empêche Chrome d’afficher le prompt automatique
+          e.preventDefault();
+          // Sauvegarde l’événement pour le déclencher plus tard
+          deferredPrompt = e;
+          // Affiche ton bouton
+          installBtn.style.display = 'block';
+        });
+        
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt(); // Affiche le popup d’installation
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              console.log('Utilisateur a installé l’application ✅');
+            } else {
+              console.log('Utilisateur a refusé ❌');
+            }
+            deferredPrompt = null; // On ne réutilise pas cet événement
+            installBtn.style.display = 'none';
+          }
+        });
+        </script>
+        
+    <script>
+        // Données des vendeurs (stockage local)
+        let vendeurs = JSON.parse(localStorage.getItem('vendeurs')) || [];
+        
+        // Éléments du DOM
+        const vendeurForm = document.getElementById('vendeur-form');
+        const successMessage = document.getElementById('success-message');
+        const totalVendeursElement = document.getElementById('total-vendeurs');
+        const percentageElement = document.getElementById('percentage');
+        const vendeursContainer = document.getElementById('vendeurs-container');
+        const downloadPdfBtn = document.getElementById('download-pdf');
+        const successModal = document.getElementById('success-modal');
+        const modalClose = document.getElementById('modal-close');
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStats();
+            renderVendeursList();
+            initChart();
+        });
+        
+        // Soumission du formulaire
+        vendeurForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Récupération des données du formulaire
+            const formData = new FormData(vendeurForm);
+            const nouveauVendeur = {
+                id: Date.now(),
+                nom: formData.get('nom'),
+                prenom: formData.get('prenom'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                experience: formData.get('experience'),
+                features: formData.getAll('features'),
+                products: formData.get('products'),
+                comments: formData.get('comments'),
+                date: new Date().toLocaleDateString('fr-FR'),
+                status: 'new'
+            };
+            
+            // Ajout du vendeur
+            vendeurs.push(nouveauVendeur);
+            
+            // Sauvegarde dans le localStorage
+            localStorage.setItem('vendeurs', JSON.stringify(vendeurs));
+            
+            // Mise à jour de l'interface
+            updateStats();
+            renderVendeursList();
+            updateChart();
+            
+            // Affichage du message de succès
+            successModal.style.display = 'flex';
+            
+            // Réinitialisation du formulaire
+            vendeurForm.reset();
+        });
+        
+        // Fermeture de la modal
+        modalClose.addEventListener('click', () => {
+            successModal.style.display = 'none';
+        });
+        
+        // Mise à jour des statistiques
+        function updateStats() {
+            const total = vendeurs.length;
+            const percentage = total > 0 ? Math.min(100, Math.round((total / 50) * 100)) : 0;
+            
+            totalVendeursElement.textContent = total;
+            percentageElement.textContent = `${percentage}%`;
+        }
+        
+        // Affichage de la liste des vendeurs
+        function renderVendeursList() {
+            vendeursContainer.innerHTML = '';
+            
+            // Trier par date (les plus récents en premier)
+            const sortedVendeurs = [...vendeurs].sort((a, b) => b.id - a.id);
+            
+            // Afficher les 5 derniers vendeurs
+            sortedVendeurs.slice(0, 5).forEach(vendeur => {
+                const vendeurElement = document.createElement('div');
+                vendeurElement.className = 'vendeur-item';
+                vendeurElement.innerHTML = `
+                    <div class="vendeur-info">
+                        <div class="vendeur-name">${vendeur.prenom} ${vendeur.nom}</div>
+                        <div class="vendeur-date">Inscrit le ${vendeur.date}</div>
+                    </div>
+                    <div class="vendeur-status status-${vendeur.status}">
+                        ${vendeur.status === 'new' ? 'Nouveau' : 'Approuvé'}
+                    </div>
+                `;
+                
+                vendeursContainer.appendChild(vendeurElement);
+            });
+            
+            if (vendeurs.length === 0) {
+                vendeursContainer.innerHTML = '<p>Aucun vendeur inscrit pour le moment.</p>';
+            }
+        }
+        
+        // Initialisation du graphique
+        function initChart() {
+            const ctx = document.getElementById('stats-chart').getContext('2d');
+            
+            window.statsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Débutants', 'Occasionnels', 'Professionnels'],
+                    datasets: [{
+                        label: 'Nombre de vendeurs par expérience',
+                        data: [0, 0, 0],
+                        backgroundColor: [
+                            'rgba(74, 108, 247, 0.7)',
+                            'rgba(253, 126, 20, 0.7)',
+                            'rgba(40, 167, 69, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(74, 108, 247, 1)',
+                            'rgba(253, 126, 20, 1)',
+                            'rgba(40, 167, 69, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+            
+            updateChart();
+        }
+        
+        // Mise à jour du graphique
+        function updateChart() {
+            if (!window.statsChart) return;
+            
+            const debutants = vendeurs.filter(v => v.experience === 'debutant').length;
+            const occasionnels = vendeurs.filter(v => v.experience === 'occasionnel').length;
+            const professionnels = vendeurs.filter(v => v.experience === 'professionnel').length;
+            
+            window.statsChart.data.datasets[0].data = [debutants, occasionnels, professionnels];
+            window.statsChart.update();
+        }
+        
+        // Téléchargement du PDF
+        downloadPdfBtn.addEventListener('click', () => {
+            // Utilisation de jsPDF pour générer le PDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Titre
+            doc.setFontSize(20);
+            doc.setTextColor(74, 108, 247);
+            doc.text('Statistiques des Vendeurs', 105, 20, { align: 'center' });
+            
+            // Date de génération
+            doc.setFontSize(12);
+            doc.setTextColor(108, 117, 125);
+            doc.text(`Généré le: ${new Date().toLocaleDateString('fr-FR')}`, 105, 30, { align: 'center' });
+            
+            // Statistiques
+            doc.setFontSize(14);
+            doc.setTextColor(33, 37, 41);
+            doc.text(`Total des vendeurs inscrits: ${vendeurs.length}`, 20, 50);
+            
+            const percentage = vendeurs.length > 0 ? Math.min(100, Math.round((vendeurs.length / 50) * 100)) : 0;
+            doc.text(`Pourcentage d'adoption: ${percentage}%`, 20, 60);
+            
+            // Tableau des vendeurs
+            doc.text('Liste des vendeurs:', 20, 80);
+            
+            let yPosition = 90;
+            vendeurs.forEach((vendeur, index) => {
+                if (yPosition > 250) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                doc.setFontSize(10);
+                doc.text(`${index + 1}. ${vendeur.prenom} ${vendeur.nom} - ${vendeur.email} - ${vendeur.date}`, 20, yPosition);
+                yPosition += 7;
+            });
+            
+            // Sauvegarde du PDF
+            doc.save('statistiques-vendeurs.pdf');
+        });
+    </script>
+    <script>
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("sw.js")
+            .then(() => console.log("Service Worker enregistré"))
+            .catch(err => console.error("Erreur SW:", err));
+        }
+      </script>
+      
+</body>
+</html>
